@@ -8,3 +8,6 @@ public/*
 *.zip
 *.tar.gz
 dist/
+
+.env*
+!.env.example

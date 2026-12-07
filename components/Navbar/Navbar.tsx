@@ -4,7 +4,7 @@ import { BrandLogo } from '../BrandLogo/BrandLogo';
 import { useEffect, useState, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 const services = [['/one-on-one-training/', 'One-on-one'], ['/small-group-training/', 'Small-group'], ['/online-coaching/', 'Online coaching']];
-const links = [['/about/', 'About'], ['/blog/', 'Blog'], ['/contact/', 'Contact']];
+const links = [['/about/', 'About'], ['/contact/', 'Contact']];
 export function Navbar() {
  const [open,setOpen]=useState(false);
  const [scrolled,setScrolled]=useState(false);

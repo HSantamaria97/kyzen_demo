@@ -66,9 +66,5 @@ export function CredentialBadges() {
         {aceCredential.status === 'expired' && <span className="credential-status">Certification not current</span>}
       </div>
     </li>
-    <li className="credential-item">
-      <CredentialEmblem medical />
-      <div className="credential-label"><strong>CPR Certified</strong></div>
-    </li>
   </ul>;
 }
