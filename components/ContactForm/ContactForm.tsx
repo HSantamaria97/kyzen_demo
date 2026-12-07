@@ -75,18 +75,18 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
       return;
     }
     const name = String(data.get('name') || '').trim();
-    const message = String(data.get('goals') || '').trim();
+    const message = String(data.get('message') || '').trim();
     let phone = String(data.get('phone') || '').replace(/\D/g, '');
     if (phone.length === 11 && phone.startsWith('1')) phone = phone.slice(1);
     const nameInput = form.elements.namedItem('name') as HTMLInputElement;
     const phoneInput = form.elements.namedItem('phone') as HTMLInputElement;
-    const goalsInput = form.elements.namedItem('goals') as HTMLTextAreaElement;
+    const messageInput = form.elements.namedItem('message') as HTMLTextAreaElement;
     const controlCharacters = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
     nameInput.setCustomValidity(name.length < 2 || controlCharacters.test(name) ? 'Enter a valid name of at least 2 characters.' : '');
     phoneInput.setCustomValidity(!/^[2-9]\d{2}[2-9]\d{6}$/.test(phone) ? 'Enter a valid 10-digit US phone number.' : '');
-    goalsInput.setCustomValidity(message.length < 10 || controlCharacters.test(message) ? 'Enter at least 10 characters about your goals.' : '');
+    messageInput.setCustomValidity(message.length < 10 || controlCharacters.test(message) ? 'Enter at least 10 characters about your goals.' : '');
     if (!form.reportValidity()) {
-      console.warn(logPrefix, 'Submission stopped by field validation.', { invalidFields: [nameInput, phoneInput, goalsInput].filter(input => !input.validity.valid).map(input => input.name) });
+      console.warn(logPrefix, 'Submission stopped by field validation.', { invalidFields: [nameInput, phoneInput, messageInput].filter(input => !input.validity.valid).map(input => input.name) });
       setStatus('Please check the highlighted fields.');
       return;
     }
@@ -105,7 +105,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
       stage = 'api';
       const response = await fetch(apiUrl!, {
         method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ formId, name: value('name'), email: value('email'), phone: value('phone'), message: value('goals'), fields: {}, honeypot: value('honeypot'), recaptchaToken: token }),
+        body: JSON.stringify({ formId, name: value('name'), email: value('email'), phone: value('phone'), message: value('message'), fields: {}, honeypot: value('honeypot'), recaptchaToken: token }),
       });
       if (!response.ok) {
         // Only log recognized worker errors; never log submitted data or arbitrary response text.
@@ -135,7 +135,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
       <p className="eyebrow">Your consultation</p>
       <div className="grid gap-x-5 md:grid-cols-2"><label htmlFor="name">Full name<input id="name" name="name" autoComplete="name" placeholder="Full name" required maxLength={100} /></label><label htmlFor="phone">Phone<input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Phone number" required maxLength={40} /></label></div>
       <label htmlFor="email">Email address<input id="email" name="email" type="email" autoComplete="email" placeholder="Email address" required maxLength={200} /></label>
-      <label htmlFor="goals">What are you working toward?<textarea id="goals" name="goals" rows={compact ? 2 : 4} required maxLength={2000} placeholder="Tell us about your goals" /></label>
+      <label htmlFor="message">What are you working toward?<textarea id="message" name="message" rows={compact ? 2 : 4} required maxLength={2000} placeholder="Tell us about your goals" /></label>
       <label aria-hidden="true" className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">Website<input name="honeypot" tabIndex={-1} autoComplete="off" /></label>
       {configured ? <p className="small muted mb-5">This form is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p> : <p className="small muted mb-5">The form is temporarily unavailable. Please contact Kyzen directly.</p>}
       <button className="button w-full" type="submit" disabled={sending || !configured}>{sending ? 'Sending…' : 'Send consultation request'} <span aria-hidden="true">↗</span></button>

@@ -20,7 +20,7 @@ export function HomeCoaching() {
           <Link href="/contact/" className="button">Ask us about training <span aria-hidden="true">→</span></Link>
         </div>
         <figure className="handstand-feature">
-          <div className="handstand-image"><img src="/assets/training-handstand.jpg" alt="Kyzen trainer demonstrating an outdoor handstand, with hands planted on the ground" width="1100" height="1650" loading="lazy" /></div>
+          <div className="handstand-image"><img src="/assets/training-handstand.webp" alt="Kyzen trainer demonstrating an outdoor handstand, with hands planted on the ground" width="1100" height="1650" loading="lazy" /></div>
           <figcaption><span>Francis practicing a handstand.</span>This is an advanced movement. Your own training starts at your current level.</figcaption>
         </figure>
       </div>

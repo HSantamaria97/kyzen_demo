@@ -10,7 +10,7 @@ export const aceCredential: AceCredential = {
   status: 'unverified',
   verifiedOn: null,
   expiresOn: null,
-  authorizedLogoSrc: '/assets/ace-logo.png',
+  authorizedLogoSrc: '/assets/ace-logo.webp',
 };
 
 export function aceIsCurrent(credential: AceCredential, now: Date) {

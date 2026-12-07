@@ -4,7 +4,7 @@ import { ContactLinks } from '../ContactLinks/ContactLinks';
 
 export function HomeHero() {
   return <section className="reference-hero" id="home">
-    <img className="reference-hero-photo" src="/assets/training-lunge.jpg" alt="Francis demonstrating a dumbbell lunge" fetchPriority="high" />
+    <img className="reference-hero-photo" src="/assets/training-lunge.webp" alt="Francis demonstrating a dumbbell lunge" fetchPriority="high" />
     <div className="reference-hero-shade" />
     <div className="home-wrap reference-hero-copy">
       <p className="eyebrow">Kyzen Personal Training</p>
@@ -32,12 +32,12 @@ export function HomeProcess() {
     ['Do a workout together', 'The free consultation includes a workout. You’ll have a chance to ask questions and see how we explain the exercises.'],
     ['Decide how to continue', 'Afterward, we’ll explain the training options, prices, and session structure. If you’d like to continue, we’ll find a time that works.'],
   ];
-  return <section className="reference-process" id="how-it-works"><div className="reference-process-photo"><img src="/assets/Instruction.png" alt="Francis spotting a client during a bench press" loading="lazy" /></div><div className="reference-process-copy"><p className="eyebrow">The free consultation</p><h2>Here’s what to expect.</h2><ol>{steps.map(([title,copy],index) => <li key={title}><span className="reference-step">{index+1}</span><div><h3>{title}</h3><p>{copy}</p></div></li>)}</ol></div></section>;
+  return <section className="reference-process" id="how-it-works"><div className="reference-process-photo"><img src="/assets/Instruction.webp" alt="Francis spotting a client during a bench press" loading="lazy" /></div><div className="reference-process-copy"><p className="eyebrow">The free consultation</p><h2>Here’s what to expect.</h2><ol>{steps.map(([title,copy],index) => <li key={title}><span className="reference-step">{index+1}</span><div><h3>{title}</h3><p>{copy}</p></div></li>)}</ol></div></section>;
 }
 
 export function HomeLocations() {
   return <section className="reference-areas austin-locations" id="locations">
-    <div className="austin-city-panel"><img src="/assets/austin-skyline.jpg" alt="Downtown Austin overlooking Lady Bird Lake" loading="lazy" width="1800" height="1350" /><div className="austin-city-shade" /><div className="austin-city-copy"><p className="eyebrow">In-person training</p><h2>Austin and the surrounding area.</h2><p>We focus on North and Central Austin. Tell us where you’d like to train, and we’ll check whether the location works. Online coaching is also available.</p><Link className="button" href="/contact/">Ask about your location <span aria-hidden="true">→</span></Link></div></div>
+    <div className="austin-city-panel"><img src="/assets/austin-skyline.webp" alt="Downtown Austin overlooking Lady Bird Lake" loading="lazy" width="1800" height="1350" /><div className="austin-city-shade" /><div className="austin-city-copy"><p className="eyebrow">In-person training</p><h2>Austin and the surrounding area.</h2><p>We focus on North and Central Austin. Tell us where you’d like to train, and we’ll check whether the location works. Online coaching is also available.</p><Link className="button" href="/contact/">Ask about your location <span aria-hidden="true">→</span></Link></div></div>
     <div className="austin-map-panel"><iframe title="Map of Austin and surrounding areas" src="https://www.openstreetmap.org/export/embed.html?bbox=-98.02%2C30.12%2C-97.45%2C30.72&amp;layer=mapnik&amp;marker=30.2672%2C-97.7431" loading="lazy" referrerPolicy="no-referrer" /><div className="austin-map-caption"><span>Austin and surrounding areas</span><a href="https://www.openstreetmap.org/#map=10/30.42/-97.735" target="_blank" rel="noopener noreferrer">Open larger map ↗</a></div></div>
   </section>;
 }

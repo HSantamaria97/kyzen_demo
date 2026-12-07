@@ -20,7 +20,7 @@ export const posts: BlogPost[] = [
     title: 'Starting strength training: make the first step manageable',
     category: 'Strength basics',
     excerpt: 'A clear starting point matters more than a complicated routine. Here is what to think through before your first session.',
-    image: '/assets/stock-dumbbells.jpg',
+    image: '/assets/stock-dumbbells.webp',
     imageAlt: 'Dumbbells and kettlebells arranged on gym racks',
     imageCredit: { name: 'RDNE Stock project / Pexels', url: 'https://www.pexels.com/photo/close-up-shot-of-dumbbells-equipment-7187871/' },
     sections: [
@@ -35,10 +35,10 @@ export const posts: BlogPost[] = [
     title: 'Calisthenics begins with a starting point, not a handstand',
     category: 'Calisthenics',
     excerpt: 'The advanced movements catch your eye. Your own training can begin with simpler bodyweight exercises and a clear purpose.',
-    image: '/assets/training-outdoors.jpg',
+    image: '/assets/training-outdoors.webp',
     imageAlt: 'Francis demonstrating an outdoor L-sit in daylight',
     imageCredit: { name: 'Kyzen — Francis demonstrating an advanced L-sit' },
-    cover: { image: '/assets/training-outdoors.jpg', imageAlt: 'Francis demonstrating an outdoor L-sit in daylight', imageCredit: { name: 'Kyzen — Francis demonstrating an advanced L-sit' } },
+    cover: { image: '/assets/training-outdoors.webp', imageAlt: 'Francis demonstrating an outdoor L-sit in daylight', imageCredit: { name: 'Kyzen — Francis demonstrating an advanced L-sit' } },
     sections: [
       { heading: 'Look beyond the highlight', paragraphs: ['Handstands and L-sits are memorable examples of bodyweight movement. They are also advanced demonstrations, not entry requirements for calisthenics.', 'Calisthenics uses bodyweight as resistance. A useful introductory conversation is about the movements you can currently practice with control, the space you have, and the support you need. Your starting point can look very different from a photo in the gallery.'] },
       { heading: 'Make the movement fit the person', paragraphs: ['Discuss exercise variations with your coach instead of choosing a movement only because it looks impressive. The aim is to understand the task and choose an appropriate level of difficulty.', 'Ask how an exercise fits your plan and what you should practice before moving to a more demanding variation. Clear feedback is more useful than chasing a new skill every week.'], points: ['What can I practice with the equipment and space available?', 'What does a controlled repetition look like for this movement?', 'How will we decide when a different variation makes sense?'] },
@@ -51,7 +51,7 @@ export const posts: BlogPost[] = [
     title: 'How to make room for training in a busy week',
     category: 'Building a routine',
     excerpt: 'Start with your actual calendar, reduce avoidable friction, and build a routine that leaves room for real life.',
-    image: '/assets/stock-park-running.jpg',
+    image: '/assets/stock-park-running.webp',
     imageAlt: 'A man jogging along a path in a green park',
     imageCredit: { name: 'Ketut Subiyanto / Pexels', url: 'https://www.pexels.com/photo/man-running-in-park-4719916/' },
     sections: [

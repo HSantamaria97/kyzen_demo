@@ -25,7 +25,7 @@ export default function About() {
           <p>Whether you’re interested in lifting weights, learning bodyweight exercises, or a mix of both, we’ll talk about what you want to work on.</p>
         </div>
         <figure>
-          <img src="/assets/training-handstand.jpg" alt="Francis practicing a handstand outdoors in daylight" width="1100" height="1650" loading="lazy" />
+          <img src="/assets/training-handstand.webp" alt="Francis practicing a handstand outdoors in daylight" width="1100" height="1650" loading="lazy" />
           <figcaption>Francis practicing a handstand in Austin.</figcaption>
         </figure>
       </div>

@@ -2976,13 +2976,13 @@ body:has(.reference-home) .footer p,body:has(.reference-home) .footer a:not(.bra
   }
 }
 
-.training-hero-grid>img[src="/assets/instruction2.png"] {
+.training-hero-grid>img[src="/assets/instruction2.webp"] {
   height: auto;
   aspect-ratio: 980/550;
   object-fit: contain;
 }
 
-.service-photo img[src="/assets/instruction2.png"] {
+.service-photo img[src="/assets/instruction2.webp"] {
   object-position: 35% center;
 }
 
@@ -3262,7 +3262,7 @@ body:has(.reference-home) .footer p,body:has(.reference-home) .footer a:not(.bra
   height: 380px;
 }
 
-.training-hero-grid>img[src="/assets/instruction2.png"] {
+.training-hero-grid>img[src="/assets/instruction2.webp"] {
   height: auto;
 }
 
@@ -3417,7 +3417,7 @@ body:has(.reference-home) .footer p,body:has(.reference-home) .footer a:not(.bra
   .training-hero-grid>img {
     height: 280px;
   }
-  .training-hero-grid>img[src="/assets/instruction2.png"] {
+  .training-hero-grid>img[src="/assets/instruction2.webp"] {
     height: auto;
   }
   .reference-faq,.reference-contact {
@@ -3956,7 +3956,7 @@ p {
   align-self: center;
 }
 
-.training-hero-grid>img,.training-hero-grid>img[src='/assets/instruction2.png'] {
+.training-hero-grid>img,.training-hero-grid>img[src='/assets/instruction2.webp'] {
   grid-column: 1;
   grid-row: 1;
   width: 100%;
@@ -3968,7 +3968,7 @@ p {
   border-radius: 0;
 }
 
-.training-hero-grid>img[src='/assets/instruction2.png'] {
+.training-hero-grid>img[src='/assets/instruction2.webp'] {
   object-position: 35% center;
 }
 
@@ -4380,7 +4380,7 @@ p {
     grid-row: 1;
     padding: 32px 20px;
   }
-  .training-hero-grid>img,.training-hero-grid>img[src='/assets/instruction2.png'] {
+  .training-hero-grid>img,.training-hero-grid>img[src='/assets/instruction2.webp'] {
     grid-column: 1;
     grid-row: 2;
     min-height: 0;
@@ -4474,7 +4474,7 @@ p {
   object-position: center bottom;
 }
 
-.coach-portrait img[src="/assets/francis-trainer-cutout.png"] {
+.coach-portrait img[src="/assets/francis-trainer-cutout.webp"] {
   aspect-ratio: 2/3;
   object-fit: contain;
   background: transparent;
@@ -4612,7 +4612,7 @@ p {
 
 /* Keep both people visible in the coaching photograph. */
 
-.mettle-split>img[src="/assets/instruction2.png"] {
+.mettle-split>img[src="/assets/instruction2.webp"] {
   height: auto;
   aspect-ratio: 980/550;
   object-fit: contain;
@@ -4681,7 +4681,7 @@ p {
   object-fit: contain;
 }
 
-.article-cover[src="/assets/training-outdoors.jpg"] {
+.article-cover[src="/assets/training-outdoors.webp"] {
   width: 100%;
   height: auto;
   aspect-ratio: 3/2;
@@ -4696,7 +4696,7 @@ p {
   max-width: 900px;
 }
 
-.article-cover,.article-cover[src="/assets/training-outdoors.jpg"] {
+.article-cover,.article-cover[src="/assets/training-outdoors.webp"] {
   width: 100%;
   height: auto;
   aspect-ratio: 3/2;
@@ -4704,7 +4704,7 @@ p {
   filter: none;
 }
 
-.article-cover[src="/assets/training-handstand.jpg"] {
+.article-cover[src="/assets/training-handstand.webp"] {
   height: auto;
   aspect-ratio: 3/2;
   object-fit: contain;
