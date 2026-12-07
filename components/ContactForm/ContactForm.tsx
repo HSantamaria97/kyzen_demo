@@ -3,7 +3,6 @@
 import Script from 'next/script';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
-type Draft = { name: string; email: string; phone: string; goals: string };
 type RecaptchaApi = { ready: (callback: () => void) => void; execute: (siteKey: string, options: { action: string }) => Promise<string> };
 declare global {
   interface Window {
@@ -12,12 +11,21 @@ declare global {
   }
 }
 
-const draftKey = 'kyzen-consultation-draft';
 const apiUrl = process.env.NEXT_PUBLIC_FORMS_API_URL;
 const formId = process.env.NEXT_PUBLIC_FORM_ID;
 const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 const configured = Boolean(apiUrl && formId && siteKey);
 const errorMessage = 'We could not send your request. Please try again or contact Kyzen directly.';
+const logPrefix = '[Kyzen contact form]';
+
+function logMissingConfiguration() {
+  const missing = [
+    !apiUrl && 'NEXT_PUBLIC_FORMS_API_URL',
+    !formId && 'NEXT_PUBLIC_FORM_ID',
+    !siteKey && 'NEXT_PUBLIC_RECAPTCHA_SITE_KEY',
+  ].filter(Boolean);
+  if (missing.length) console.warn(logPrefix, 'Submission disabled: missing configuration.', { missing });
+}
 
 function recaptchaToken(signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -53,16 +61,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
   const submitting = useRef(false);
 
   useEffect(() => {
-    try {
-      const draft = JSON.parse(localStorage.getItem(draftKey) || 'null') as Partial<Draft> | null;
-      if (draft && formRef.current) {
-        for (const field of ['name', 'email', 'phone', 'goals'] as const) {
-          const input = formRef.current.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | null;
-          if (input && typeof draft[field] === 'string') input.value = draft[field];
-        }
-        setStatus('Your saved draft is ready to edit. No request has been sent.');
-      }
-    } catch { /* Ignore unavailable storage or invalid drafts. */ }
+    logMissingConfiguration();
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -71,10 +70,24 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     if (submitting.current || !form.reportValidity()) return;
     const data = new FormData(form);
     if (!configured) {
-      try {
-        localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(data)));
-        setStatus('Draft saved on this device. No request has been sent.');
-      } catch { setStatus('Your browser could not save this draft. Please keep a copy of your details.'); }
+      logMissingConfiguration();
+      setStatus('The form is temporarily unavailable. Please contact Kyzen directly.');
+      return;
+    }
+    const name = String(data.get('name') || '').trim();
+    const message = String(data.get('goals') || '').trim();
+    let phone = String(data.get('phone') || '').replace(/\D/g, '');
+    if (phone.length === 11 && phone.startsWith('1')) phone = phone.slice(1);
+    const nameInput = form.elements.namedItem('name') as HTMLInputElement;
+    const phoneInput = form.elements.namedItem('phone') as HTMLInputElement;
+    const goalsInput = form.elements.namedItem('goals') as HTMLTextAreaElement;
+    const controlCharacters = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
+    nameInput.setCustomValidity(name.length < 2 || controlCharacters.test(name) ? 'Enter a valid name of at least 2 characters.' : '');
+    phoneInput.setCustomValidity(!/^[2-9]\d{2}[2-9]\d{6}$/.test(phone) ? 'Enter a valid 10-digit US phone number.' : '');
+    goalsInput.setCustomValidity(message.length < 10 || controlCharacters.test(message) ? 'Enter at least 10 characters about your goals.' : '');
+    if (!form.reportValidity()) {
+      console.warn(logPrefix, 'Submission stopped by field validation.', { invalidFields: [nameInput, phoneInput, goalsInput].filter(input => !input.validity.valid).map(input => input.name) });
+      setStatus('Please check the highlighted fields.');
       return;
     }
     submitting.current = true;
@@ -84,30 +97,48 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 30_000);
     const value = (name: string) => String(data.get(name) || '').trim();
+    let stage: 'recaptcha' | 'api' = 'recaptcha';
     try {
+      console.info(logPrefix, 'Getting reCAPTCHA token.');
       const token = await recaptchaToken(controller.signal);
+      console.info(logPrefix, 'reCAPTCHA completed; sending request to forms API.');
+      stage = 'api';
       const response = await fetch(apiUrl!, {
         method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ formId, name: value('name'), email: value('email'), phone: value('phone'), message: value('goals'), fields: {}, honeypot: value('honeypot'), recaptchaToken: token }),
       });
-      if (!response.ok) throw new Error(`Request failed (${response.status})`);
+      if (!response.ok) {
+        // Only log recognized worker errors; never log submitted data or arbitrary response text.
+        const knownErrors = new Set(['Invalid form', 'Forbidden', 'Unable to verify submission', 'Unable to send message', 'Invalid request fields', 'Enter a valid name', 'Enter a valid email address', 'Enter a valid 10-digit US phone number', 'Message must be between 10 and 3000 characters', 'Invalid custom fields']);
+        let workerError: string | undefined;
+        try {
+          const body: unknown = await response.json();
+          if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' && knownErrors.has(body.error)) workerError = body.error;
+        } catch { /* Some errors have no readable JSON response. */ }
+        console.error(logPrefix, 'Forms API rejected the request.', { status: response.status, workerError });
+        setStatus(errorMessage);
+        return;
+      }
+      console.info(logPrefix, 'Forms API accepted the request.', { status: response.status });
       form.reset();
-      try { localStorage.removeItem(draftKey); } catch { /* Submission has already succeeded. */ }
       setStatus('Thank you. Your consultation request has been sent to Kyzen. We’ll be in touch.');
-    } catch { setStatus(errorMessage); }
+    } catch (error) {
+      console.error(logPrefix, 'Submission failed.', { stage, timedOut: controller.signal.aborted, errorType: error instanceof Error ? error.name : 'unknown' });
+      setStatus(errorMessage);
+    }
     finally { window.clearTimeout(timeout); submitting.current = false; setSending(false); }
   }
 
   return <>
-    {configured && loadRecaptcha && <Script id="google-recaptcha-v3" src={`https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey!)}`} strategy="afterInteractive" />}
-    <form ref={formRef} onSubmit={submit} onFocusCapture={() => setLoadRecaptcha(true)} onPointerDownCapture={() => setLoadRecaptcha(true)} className={compact ? 'contact-form compact-form' : 'contact-form'}>
+    {configured && loadRecaptcha && <Script id="google-recaptcha-v3" src={`https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey!)}`} strategy="afterInteractive" onError={() => console.error(logPrefix, 'reCAPTCHA script failed to load. Check the site key, network, and browser extensions.')} />}
+    <form ref={formRef} onSubmit={submit} onInput={event => { const target = event.target; if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.setCustomValidity(''); }} onFocusCapture={() => setLoadRecaptcha(true)} onPointerDownCapture={() => setLoadRecaptcha(true)} className={compact ? 'contact-form compact-form' : 'contact-form'}>
       <p className="eyebrow">Your consultation</p>
-      <div className="grid gap-x-5 md:grid-cols-2"><label htmlFor="name">Full name<input id="name" name="name" autoComplete="name" placeholder="Full name" required maxLength={100} /></label><label htmlFor="phone">Phone <span className="muted">(optional)</span><input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Phone number" maxLength={40} /></label></div>
+      <div className="grid gap-x-5 md:grid-cols-2"><label htmlFor="name">Full name<input id="name" name="name" autoComplete="name" placeholder="Full name" required maxLength={100} /></label><label htmlFor="phone">Phone<input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Phone number" required maxLength={40} /></label></div>
       <label htmlFor="email">Email address<input id="email" name="email" type="email" autoComplete="email" placeholder="Email address" required maxLength={200} /></label>
-      <label htmlFor="goals">What are you working toward?<textarea id="goals" name="goals" rows={compact ? 2 : 4} maxLength={2000} placeholder="Your goals / notes (optional)" /></label>
+      <label htmlFor="goals">What are you working toward?<textarea id="goals" name="goals" rows={compact ? 2 : 4} required maxLength={2000} placeholder="Tell us about your goals" /></label>
       <label aria-hidden="true" className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">Website<input name="honeypot" tabIndex={-1} autoComplete="off" /></label>
-      {configured ? <p className="small muted mb-5">This form is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p> : <p className="small muted mb-5">This draft stays on your device. To book a consultation, contact Kyzen directly.</p>}
-      <button className="button w-full" type="submit" disabled={sending}>{sending ? 'Sending…' : configured ? 'Send consultation request' : 'Save consultation draft'} <span aria-hidden="true">↗</span></button>
+      {configured ? <p className="small muted mb-5">This form is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p> : <p className="small muted mb-5">The form is temporarily unavailable. Please contact Kyzen directly.</p>}
+      <button className="button w-full" type="submit" disabled={sending || !configured}>{sending ? 'Sending…' : 'Send consultation request'} <span aria-hidden="true">↗</span></button>
       <p role="status" aria-live="polite" className="form-status mt-4">{status}</p>
     </form>
   </>;
