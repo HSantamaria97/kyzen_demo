@@ -21,7 +21,7 @@ This project is local-only. Do not deploy, publish, or upload the source to a ho
 - `app/globals.css`: centralized colors, typography, spacing, borders, and component styles. Mobile-first Tailwind utilities handle layouts and spacing.
 - `public/assets/`: selected optimized images from the supplied photos.
 
-One primary font, Inter, is loaded from Google Fonts with system fallbacks. Replace with a self-hosted font if external font requests are undesirable.
+Inter is hosted locally with system fallbacks. Its license is in `app/fonts/OFL.txt`.
 
 ## Before launch
 

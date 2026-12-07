@@ -1,3 +1,3 @@
 export function BrandLogo() {
-  return <img className="brand-logo" src="/assets/kyzen-logo.webp" alt="Kyzen" width={2033} height={774} />;
+  return <img className="brand-logo" src="/assets/kyzen-logo-440.webp" alt="Kyzen" width={440} height={168} />;
 }

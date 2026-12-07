@@ -24,7 +24,7 @@ export const services = [
 export function Services({ detailed = false }: { detailed?: boolean }) {
   return <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
     {services.map(service => <article key={service.title} className="service-card">
-      <div className="service-photo"><img src={service.image} alt={service.alt} width="1600" height="1000" /></div>
+      <div className="service-photo"><img src={service.image} srcSet={`${service.image.replace('.webp', '-480.webp')} 480w, ${service.image.replace('.webp', '-800.webp')} 800w, ${service.image} ${service.image.includes('instruction2') ? '889' : '1600'}w`} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" alt={service.alt} width="1600" height="1000" loading="lazy" decoding="async" /></div>
       <div className="p-7"><h3>{service.title}</h3><p className="muted mt-4">{detailed ? service.detail : service.description}</p><Link className="text-link mt-6" href={service.href}>{detailed ? 'Explore this service' : 'Learn more'} <span aria-hidden="true">↗</span></Link></div>
     </article>)}
   </div>;
