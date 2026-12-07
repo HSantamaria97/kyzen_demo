@@ -18,6 +18,27 @@ const configured = Boolean(apiUrl && formId && siteKey);
 const errorMessage = 'We could not send your request. Please try again or contact Kyzen directly.';
 const logPrefix = '[Kyzen contact form]';
 
+function formatPhone(digits: string) {
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
+function formatPhoneInput(event: FormEvent<HTMLInputElement>) {
+  const input = event.currentTarget;
+  const cursor = input.selectionStart ?? input.value.length;
+  const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, '').length;
+  const digits = input.value.replace(/\D/g, '').slice(0, 10);
+  input.value = formatPhone(digits);
+  let position = 0;
+  let seen = 0;
+  while (position < input.value.length && seen < Math.min(digitsBeforeCursor, digits.length)) {
+    if (/\d/.test(input.value[position])) seen++;
+    position++;
+  }
+  input.setSelectionRange(position, position);
+}
+
 function logMissingConfiguration() {
   const missing = [
     !apiUrl && 'NEXT_PUBLIC_FORMS_API_URL',
@@ -77,7 +98,6 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     const name = String(data.get('name') || '').trim();
     const message = String(data.get('message') || '').trim();
     let phone = String(data.get('phone') || '').replace(/\D/g, '');
-    if (phone.length === 11 && phone.startsWith('1')) phone = phone.slice(1);
     const nameInput = form.elements.namedItem('name') as HTMLInputElement;
     const phoneInput = form.elements.namedItem('phone') as HTMLInputElement;
     const messageInput = form.elements.namedItem('message') as HTMLTextAreaElement;
@@ -133,8 +153,8 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     {configured && loadRecaptcha && <Script id="google-recaptcha-v3" src={`https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey!)}`} strategy="afterInteractive" onError={() => console.error(logPrefix, 'reCAPTCHA script failed to load. Check the site key, network, and browser extensions.')} />}
     <form ref={formRef} onSubmit={submit} onInput={event => { const target = event.target; if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.setCustomValidity(''); }} onFocusCapture={() => setLoadRecaptcha(true)} onPointerDownCapture={() => setLoadRecaptcha(true)} className={compact ? 'contact-form compact-form' : 'contact-form'}>
       <p className="eyebrow">Your consultation</p>
-      <div className="grid gap-x-5 md:grid-cols-2"><label htmlFor="name">Full name<input id="name" name="name" autoComplete="name" placeholder="Full name" required maxLength={100} /></label><label htmlFor="phone">Phone<input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Phone number" required maxLength={40} /></label></div>
-      <label htmlFor="email">Email address<input id="email" name="email" type="email" autoComplete="email" placeholder="Email address" required maxLength={200} /></label>
+      <div className="grid gap-x-5 md:grid-cols-2"><label htmlFor="name">Full name<input id="name" name="name" autoComplete="name" placeholder="Full name" required maxLength={100} /></label><label htmlFor="phone">Phone<input id="phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="(512) 555-0123" required pattern="\([2-9][0-9]{2}\) [2-9][0-9]{2}-[0-9]{4}" title="Enter a valid 10-digit US phone number." onInput={formatPhoneInput} /></label></div>
+      <label htmlFor="email">Email address<input id="email" name="email" type="email" autoComplete="email" inputMode="email" spellCheck={false} placeholder="you@example.com" required maxLength={200} pattern="[^\s@]+@[^\s@.]+(\.[^\s@.]+)+" title="Enter a valid email address, such as you@example.com." /></label>
       <label htmlFor="message">What are you working toward?<textarea id="message" name="message" rows={compact ? 2 : 4} required maxLength={2000} placeholder="Tell us about your goals" /></label>
       <label aria-hidden="true" className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">Website<input name="honeypot" tabIndex={-1} autoComplete="off" /></label>
       {configured ? <p className="small muted mb-5">This form is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p> : <p className="small muted mb-5">The form is temporarily unavailable. Please contact Kyzen directly.</p>}
